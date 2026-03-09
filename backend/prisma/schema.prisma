@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  phoneOrEmail String     @unique
+  role         String     @default("user")
+  createdAt    DateTime   @default(now())
+  reports      Report[]
+  progress     Progress[]  @relation("UserProgress")
+}
+
+model Report {
+  id          String     @id @default(cuid())
+  user        User       @relation(fields: [userId], references: [id])
+  userId      String
+  description String
+  status      String     @default("received")
+  moneyStatus String?    // null if not financial
+  amount      Float?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  progress    Progress[]
+}
+
+model Progress {
+  id        String   @id @default(cuid())
+  report    Report   @relation(fields: [reportId], references: [id])
+  reportId  String
+  user      User?    @relation("UserProgress", fields: [userId], references: [id])
+  userId    String?
+  status    String
+  timestamp DateTime @default(now())
+}
