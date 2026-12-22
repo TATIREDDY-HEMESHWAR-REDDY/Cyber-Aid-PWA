@@ -1,47 +1,39 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
-datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
-}
-
-model User {
-  id           String     @id @default(cuid())
-  phoneOrEmail String     @unique
-  role         String     @default("user")
-  createdAt    DateTime   @default(now())
-  reports      Report[]
-  progress     Progress[] @relation("UserProgress")
-}
-
-model Report {
-  id          String     @id @default(cuid())
-  user        User       @relation(fields: [userId], references: [id])
-  userId      String
-  description String
-  status      String     @default("received")
-  moneyStatus String?
-  amount      Float?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  progress    Progress[]
-}
-
-model Progress {
-  id        String   @id @default(cuid())
-  report    Report   @relation(fields: [reportId], references: [id])
-  reportId  String
-  user      User?    @relation("UserProgress", fields: [userId], references: [id])
-  userId    String?
-  status    String
-  timestamp DateTime @default(now())
-}
-
-model OTP {
-  id           String   @id @default(cuid())
-  phoneOrEmail String
-  code         String
-  createdAt    DateTime @default(now())
+{
+  "name": "cyberaid-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "db:migrate": "prisma migrate deploy",
+    "postinstall": "prisma generate",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^22.10.2",
+    "@types/nodemailer": "^6.4.17",
+    "@types/supertest": "^6.0.2",
+    "prisma": "^5.22.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
 }

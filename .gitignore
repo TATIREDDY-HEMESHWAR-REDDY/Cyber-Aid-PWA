@@ -1,8 +1,7 @@
-unnecessary_files/
-
 node_modules/
+dist/
 .env
-venv/
-.venv/
-__pycache__/
+*.db
+*.db-journal
+dev-dist/
 .DS_Store

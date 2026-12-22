@@ -8,33 +8,62 @@ datasource db {
 }
 
 model User {
-  id           String     @id @default(cuid())
-  phoneOrEmail String     @unique
-  role         String     @default("user")
-  createdAt    DateTime   @default(now())
+  id           String           @id @default(cuid())
+  phoneOrEmail String           @unique
+  role         String           @default("user")
+  createdAt    DateTime         @default(now())
   reports      Report[]
-  progress     Progress[]  @relation("UserProgress")
+  lessons      LessonProgress[]
+}
+
+// One-time login codes. Only a hash of the code is stored.
+model OtpCode {
+  id           String    @id @default(cuid())
+  phoneOrEmail String
+  codeHash     String
+  expiresAt    DateTime
+  attempts     Int       @default(0)
+  usedAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([phoneOrEmail, createdAt])
 }
 
 model Report {
-  id          String     @id @default(cuid())
-  user        User       @relation(fields: [userId], references: [id])
+  id          String        @id @default(cuid())
+  trackingId  String        @unique
+  user        User          @relation(fields: [userId], references: [id])
   userId      String
-  description String
-  status      String     @default("received")
-  moneyStatus String?    // null if not financial
+  type        String
+  occurredAt  DateTime
+  detailsEnc  String // AES-256-GCM encrypted
+  phoneEnc    String? // AES-256-GCM encrypted
+  url         String?
   amount      Float?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  progress    Progress[]
+  consent     Boolean       @default(false)
+  status      String        @default("received")
+  moneyStatus String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  events      StatusEvent[]
+
+  @@index([userId, createdAt])
 }
 
-model Progress {
-  id        String   @id @default(cuid())
-  report    Report   @relation(fields: [reportId], references: [id])
-  reportId  String
-  user      User?    @relation("UserProgress", fields: [userId], references: [id])
-  userId    String?
-  status    String
-  timestamp DateTime @default(now())
+model StatusEvent {
+  id       String   @id @default(cuid())
+  report   Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId String
+  status   String
+  at       DateTime @default(now())
+}
+
+model LessonProgress {
+  id       String @id @default(cuid())
+  user     User   @relation(fields: [userId], references: [id])
+  userId   String
+  lessonId Int
+  strength Int    @default(0)
+
+  @@unique([userId, lessonId])
 }

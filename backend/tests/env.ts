@@ -1,0 +1,6 @@
+process.env.NODE_ENV = 'test'
+process.env.DATABASE_URL = 'file:./test.db'
+process.env.JWT_SECRET = 'test-jwt-secret'
+process.env.PII_SECRET = 'test-pii-secret'
+process.env.RATE_LIMIT = '10000'
+process.env.AUTH_RATE_LIMIT = '10000'
