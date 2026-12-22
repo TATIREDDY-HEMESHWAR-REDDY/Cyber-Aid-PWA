@@ -2,6 +2,8 @@
 
 An installable web app (PWA) that helps people in India report cyber fraud, track their complaint and learn to spot scams. A user logs in with a one-time code, describes what happened (or lets OCR read a screenshot of the scam message), and gets a tracking ID straight away.
 
+![Report form with on-device OCR](docs/report.jpg)
+
 ## Features
 
 - **Report wizard:** phishing, financial fraud, harassment or other. Money-related reports prompt the user to call the 1930 helpline immediately.
